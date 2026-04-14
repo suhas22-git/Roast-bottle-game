@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoastBottle 🔥</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#0a0010;color:#fff;min-height:100vh;overflow-x:hidden}
+  :root{--purple:#a855f7;--pink:#ec4899;--cyan:#06b6d4;--yellow:#fbbf24;--green:#22c55e;--red:#ef4444}
+  .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,#1a003a 0%,#0a0010 50%,#001a2e 100%);z-index:-2}
+  .particles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .particle{position:absolute;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s)}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(0.5)}50%{opacity:1;transform:scale(1)}}
+  .screen{display:none;min-height:100vh;padding:20px}
+  .screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .logo{font-size:clamp(2.5rem,8vw,5rem);font-weight:900;background:linear-gradient(135deg,var(--purple),var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;letter-spacing:-2px;margin-bottom:8px}
+  .tagline{color:#a78bfa;font-size:clamp(0.9rem,3vw,1.1rem);text-align:center;margin-bottom:40px;opacity:0.8}
+  .glass{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;backdrop-filter:blur(20px);padding:30px}
+  .glass-sm{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;backdrop-filter:blur(10px);padding:16px 20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;border:none;transition:all 0.2s;text-transform:uppercase;letter-spacing:1px}
+  .btn-primary{background:linear-gradient(135deg,var(--purple),var(--pink));color:white;box-shadow:0 0 30px rgba(168,85,247,0.4)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(168,85,247,0.6)}
+  .btn-primary:active{transform:scale(0.97)}
+  .btn-secondary{background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2)}
+  .btn-secondary:hover{background:rgba(255,255,255,0.15)}
+  .btn-cyan{background:linear-gradient(135deg,var(--cyan),#3b82f6);color:white;box-shadow:0 0 30px rgba(6,182,212,0.4)}
+  .btn-cyan:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(6,182,212,0.6)}
+  .btn-danger{background:linear-gradient(135deg,var(--red),var(--pink));color:white}
+  .btn-lg{padding:18px 40px;font-size:1.2rem;border-radius:16px}
+  .btn-full{width:100%}
+  .input{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:white;padding:14px 16px;font-size:1rem;font-family:inherit;outline:none;transition:border-color 0.2s}
+  .input:focus{border-color:var(--purple)}
+  .input::placeholder{color:rgba(255,255,255,0.3)}
+  label{display:block;font-size:0.85rem;color:#a78bfa;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  h2{font-size:clamp(1.4rem,5vw,2rem);font-weight:900;margin-bottom:20px;text-align:center}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .badge-purple{background:rgba(168,85,247,0.2);border:1px solid var(--purple);color:var(--purple)}
+  .badge-pink{background:rgba(236,72,153,0.2);border:1px solid var(--pink);color:var(--pink)}
+  .badge-green{background:rgba(34,197,94,0.2);border:1px solid var(--green);color:var(--green)}
+  .player-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);display:inline-block;margin-right:8px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  #gameScreen{padding:10px}
+  .arena{position:relative;width:min(90vw,500px);height:min(90vw,500px);margin:0 auto}
+  .bottle-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;cursor:pointer;transition:filter 0.3s}
+  .bottle-wrap:hover .bottle-svg{filter:drop-shadow(0 0 20px var(--purple))}
+  .bottle-svg{width:70px;height:70px;transition:transform 0.05s;transform-origin:center}
+  .avatar-circle{position:absolute;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;text-align:center;border:2px solid rgba(255,255,255,0.2);cursor:default;transition:all 0.3s;transform:translate(-50%,-50%)}
+  .avatar-circle.selected{border-width:3px;box-shadow:0 0 25px currentColor;animation:selectedPulse 0.8s ease-in-out infinite alternate}
+  @keyframes selectedPulse{from{box-shadow:0 0 15px currentColor}to{box-shadow:0 0 35px currentColor,0 0 60px currentColor}}
+  .avatar-name{position:absolute;font-size:0.55rem;font-weight:600;text-align:center;white-space:nowrap;color:rgba(255,255,255,0.8);transform:translateX(-50%);bottom:-16px;left:50%}
+  .timer-ring{position:relative;width:80px;height:80px;margin:0 auto}
+  .timer-ring svg{transform:rotate(-90deg)}
+  .timer-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.4rem;font-weight:900}
+  .question-card{background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.4);border-radius:20px;padding:24px;max-width:500px;width:100%;margin:12px auto 0}
+  .question-text{font-size:clamp(1rem,3vw,1.3rem);font-weight:700;margin-bottom:20px;line-height:1.5;text-align:center;color:white}
+  .highlighted-name{color:var(--pink);text-shadow:0 0 20px rgba(236,72,153,0.6)}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .option-btn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:white;padding:14px 12px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center;font-family:inherit}
+  .option-btn:hover{background:rgba(168,85,247,0.2);border-color:var(--purple);transform:scale(1.02)}
+  .option-btn.selected-opt{background:linear-gradient(135deg,rgba(168,85,247,0.4),rgba(236,72,153,0.4));border-color:var(--pink);box-shadow:0 0 20px rgba(236,72,153,0.3)}
+  .option-btn:nth-child(1){border-color:rgba(168,85,247,0.3)}
+  .option-btn:nth-child(2){border-color:rgba(236,72,153,0.3)}
+  .option-btn:nth-child(3){border-color:rgba(6,182,212,0.3)}
+  .option-btn:nth-child(4){border-color:rgba(251,191,36,0.3)}
+  .roast-banner{text-align:center;padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,rgba(236,72,153,0.2),rgba(168,85,247,0.2));border:1px solid rgba(236,72,153,0.4);margin-bottom:12px;font-weight:700;font-size:1rem;animation:bannerPulse 1s infinite alternate}
+  @keyframes bannerPulse{from{opacity:0.7}to{opacity:1}}
+  .spin-area{text-align:center;margin:12px 0}
+  .player-list-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);margin-bottom:8px}
+  .avatar-mini{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0}
+  .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:100}
+  .confetti-piece{position:absolute;width:10px;height:10px;top:-10px;animation:confettiFall linear forwards}
+  @keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  .neon-text{text-shadow:0 0 20px currentColor}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);margin:24px 0}
+  .mode-card{background:rgba(255,255,255,0.03);border:2px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;cursor:pointer;transition:all 0.3s;text-align:center}
+  .mode-card:hover,.mode-card.active{border-color:var(--purple);background:rgba(168,85,247,0.1);transform:scale(1.02)}
+  .mode-card.active{border-color:var(--pink);box-shadow:0 0 20px rgba(236,72,153,0.3)}
+  .mode-icon{font-size:2.5rem;margin-bottom:10px}
+  .reveal-answer{background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(236,72,153,0.2));border:1px solid rgba(236,72,153,0.5);border-radius:16px;padding:20px;text-align:center;margin-top:16px;animation:revealIn 0.5s ease-out}
+  @keyframes revealIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+  .summary-card{background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.3);border-radius:16px;padding:20px;margin-bottom:12px;text-align:center}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .flex-center{display:flex;align-items:center;justify-content:center;gap:10px}
+  .gap-4{gap:16px}
+  .text-sm{font-size:0.85rem}
+  .text-muted{color:rgba(255,255,255,0.5)}
+  .mb-2{margin-bottom:8px}
+  .mb-4{margin-bottom:16px}
+  .mb-6{margin-bottom:24px}
+  .mt-4{margin-top:16px}
+  .w-full{width:100%}
+  .max-w-sm{max-width:400px}
+  .max-w-md{max-width:500px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #customAnswerArea{margin-top:10px}
+  #customAnswerArea textarea{resize:none;min-height:80px}
+  .spin-hint{font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:6px}
+  .roast-count-badge{background:rgba(236,72,153,0.2);border:1px solid var(--pink);border-radius:20px;padding:2px 8px;font-size:0.7rem;font-weight:700;color:var(--pink)}
+  @media(max-width:480px){.options-grid{grid-template-columns:1fr}.arena{width:85vw;height:85vw}.btn-lg{padding:14px 28px;font-size:1rem}}
+  .loading-dots{display:inline-flex;gap:6px}
+  .loading-dots span{width:8px;height:8px;border-radius:50%;background:var(--purple);animation:bounce 1.4s infinite ease-in-out}
+  .loading-dots span:nth-child(2){animation-delay:0.2s;background:var(--pink)}
+  .loading-dots span:nth-child(3){animation-delay:0.4s;background:var(--cyan)}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12px)}}
+  #shareArea input{font-size:0.75rem}
+  .code-display{font-size:clamp(2.5rem,10vw,4rem);font-weight:900;letter-spacing:8px;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+  select.input{cursor:pointer}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(34,197,94,0.9);color:white;padding:12px 24px;border-radius:10px;font-weight:600;z-index:999;animation:toastIn 0.3s ease-out;white-space:nowrap}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="particles" id="particles"></div>
+<div class="confetti-container" id="confetti"></div>
+
+<!-- LANDING SCREEN -->
+<div class="screen active" id="landingScreen">
+  <div class="logo">🍾 RoastBottle</div>
+  <p class="tagline">Spin the bottle. Get roasted. Survive the night.</p>
+  <div class="glass max-w-sm w-full">
+    <div class="grid-2 mb-6">
+      <button class="btn btn-primary btn-lg" onclick="showScreen('createScreen')">🎲 Create Room</button>
+      <button class="btn btn-cyan btn-lg" onclick="showScreen('joinScreen')">🔗 Join Room</button>
+    </div>
+    <p class="text-sm text-muted" style="text-align:center">No login needed • Up to 10 players • 18+ only 🔞</p>
+  </div>
+</div>
+
+<!-- CREATE ROOM SCREEN -->
+<div class="screen" id="createScreen">
+  <div class="logo" style="font-size:2rem;margin-bottom:4px">🍾 RoastBottle</div>
+  <h2 style="margin-bottom:24px">Create Room</h2>
+  <div class="glass max-w-sm w-full">
+    <div class="mb-4">
+      <label>Your Name</label>
+      <input class="input" id="hostName" placeholder="e.g. Priya, Rahul..." maxlength="20">
+    </div>
+    <div class="mb-4">
+      <label>Game Mode</label>
+      <div class="grid-2">
+        <div class="mode-card active" id="mcqCard" onclick="setMode('mcq')">
+          <div class="mode-icon">🎯</div>
+          <div style="font-weight:700;font-size:0.9rem">MCQ Roast</div>
+          <div class="text-muted text-sm">4 spicy options</div>
+        </div>
+        <div class="mode-card" id="customCard" onclick="setMode('custom')">
+          <div class="mode-icon">✍️</div>
+          <div style="font-weight:700;font-size:0.9rem">Custom Answer</div>
+          <div class="text-muted text-sm">Type your roast</div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-6">
+      <label>Timer (seconds)</label>
+      <select class="input" id="timerSetting">
+        <option value="20">20 seconds</option>
+        <option value="30" selected>30 seconds</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="createRoom()">🚀 Create & Share</button>
+    <button class="btn btn-secondary btn-full mt-4" onclick="showScreen('landingScreen')">← Back</button>
+  </div>
+</div>
+
+<!-- JOIN SCREEN -->
+<div class="screen" id="joinScreen">
+  <div class="logo" style="font-size:2rem;margin-bottom:4px">🍾 RoastBottle</div>
+  <h2 style="margin-bottom:24px">Join Room</h2>
+  <div class="glass max-w-sm w-full">
+    <div class="mb-4">
+      <label>Your Name</label>
+      <input class="input" id="joinName" placeholder="e.g. Sneha, Arjun..." maxlength="20">
+    </div>
+    <div class="mb-6">
+      <label>Room Code</label>
+      <input class="input" id="joinCode" placeholder="e.g. ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:1.3rem;font-weight:700;text-align:center">
+    </div>
+    <button class="btn btn-cyan btn-full btn-lg" onclick="joinRoom()">🎉 Enter Room</button>
+    <button class="btn btn-secondary btn-full mt-4" onclick="showScreen('landingScreen')">← Back</button>
+  </div>
+</div>
+
+<!-- LOBBY SCREEN -->
+<div class="screen" id="lobbyScreen">
+  <div class="logo" style="font-size:2rem;margin-bottom:4px">🍾 RoastBottle</div>
+  <div class="top-bar">
+    <div>
+      <span class="badge badge-purple">Room Code</span>
+      <div class="code-display" id="roomCodeDisplay">ABC123</div>
+    </div>
+    <div id="shareArea" style="max-width:200px">
+      <button class="btn btn-secondary text-sm" onclick="copyLink()" style="margin-bottom:8px;width:100%">📋 Copy Link</button>
+      <button class="btn btn-secondary text-sm" style="background:rgba(37,211,102,0.15);border-color:rgba(37,211,102,0.4);color:#25d366;width:100%" onclick="shareWhatsApp()">💬 WhatsApp</button>
+    </div>
+  </div>
+  <div class="glass max-w-md w-full">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <div><span class="player-dot"></span><span id="playerCount">1</span> players online</div>
+      <div class="text-sm text-muted">Waiting for players...</div>
+    </div>
+    <div id="playerListLobby"></div>
+    <div class="divider"></div>
+    <div id="hostControls" style="display:none">
+      <p class="text-sm text-muted mb-4" style="text-align:center">You're the host 👑 Start when everyone joins!</p>
+      <button class="btn btn-primary btn-full btn-lg" onclick="startGame()">🎮 Start Game!</button>
+    </div>
+    <div id="waitingMsg" style="text-align:center">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p class="text-sm text-muted mt-4">Waiting for host to start...</p>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen" id="gameScreen" style="justify-content:flex-start;padding-top:16px">
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge badge-purple">🔥 Round <span id="roundNum">1</span></span>
+      <span class="badge badge-pink" id="modeLabel">MCQ</span>
+    </div>
+    <div id="hostEndBtn" style="display:none">
+      <button class="btn btn-danger text-sm" style="padding:8px 14px" onclick="endGameConfirm()">⏹ End</button>
+    </div>
+    <div id="spinCountInfo" class="text-sm text-muted"></div>
+  </div>
+
+  <div class="arena" id="arena">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none">
+      <circle cx="50%" cy="50%" r="45%" fill="none" stroke="rgba(168,85,247,0.1)" stroke-width="1" stroke-dasharray="4,6"/>
+    </svg>
+    <div class="bottle-wrap" id="bottleWrap" onclick="spinBottle()">
+      <svg class="bottle-svg" id="bottleSvg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#a855f7"/>
+            <stop offset="50%" style="stop-color:#ec4899"/>
+            <stop offset="100%" style="stop-color:#06b6d4"/>
+          </linearGradient>
+          <linearGradient id="labelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:rgba(255,255,255,0.3)"/>
+            <stop offset="100%" style="stop-color:rgba(255,255,255,0.05)"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="82" rx="14" ry="6" fill="url(#bottleGrad)" opacity="0.5"/>
+        <rect x="36" y="62" width="28" height="26" rx="8" fill="url(#bottleGrad)"/>
+        <rect x="42" y="40" width="16" height="28" rx="4" fill="url(#bottleGrad)"/>
+        <rect x="44" y="32" width="12" height="12" rx="3" fill="url(#bottleGrad)"/>
+        <rect x="45" y="22" width="10" height="14" rx="2" fill="#a855f7"/>
+        <rect x="46" y="16" width="8" height="8" rx="2" fill="#7c3aed"/>
+        <rect x="39" y="66" width="18" height="2" rx="1" fill="url(#labelGrad)"/>
+        <rect x="40" y="71" width="16" height="7" rx="2" fill="url(#labelGrad)"/>
+        <text x="48" y="77" font-size="4" fill="rgba(255,255,255,0.9)" text-anchor="middle" font-weight="bold">ROAST</text>
+        <ellipse cx="50" cy="17" rx="4" ry="2" fill="#4c1d95"/>
+      </svg>
+      <div class="spin-hint" id="spinHint">Tap to spin!</div>
+    </div>
+  </div>
+
+  <div id="selectedBanner" style="display:none;text-align:center;max-width:500px;width:100%;margin:8px auto 0">
+    <div class="roast-banner" id="roastBanner">🔥 <span id="roastedName">Player</span> GOT ROASTED! 🔥</div>
+  </div>
+
+  <div class="question-card" id="questionCard" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div class="timer-ring">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--purple)" stroke-width="6" stroke-linecap="round" stroke-dasharray="213.6" id="timerCircle" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timerText">30</div>
+      </div>
+      <div style="flex:1;min-width:200px">
+        <div class="question-text" id="questionText">Loading question...</div>
+      </div>
+    </div>
+    <div id="mcqArea" class="options-grid"></div>
+    <div id="customAnswerArea" style="display:none">
+      <textarea class="input" id="customAnswer" placeholder="Type your roast... be savage! 🔥" rows="3"></textarea>
+      <button class="btn btn-primary btn-full mt-4" onclick="submitCustomAnswer()">🔥 Send Roast!</button>
+    </div>
+    <div id="answerReveal" style="display:none"></div>
+  </div>
+
+  <div id="spinArea" class="spin-area mt-4" style="display:none">
+    <button class="btn btn-primary btn-lg" onclick="spinBottle()" id="nextSpinBtn">🍾 Spin Again!</button>
+    <p class="spin-hint mt-4" id="spinCountdown"></p>
+  </div>
+</div>
+
+<!-- SUMMARY SCREEN -->
+<div class="screen" id="summaryScreen">
+  <div class="logo" style="font-size:2rem;margin-bottom:4px">🏆 Round Over!</div>
+  <div class="glass max-w-md w-full">
+    <div id="summaryContent"></div>
+    <div class="divider"></div>
+    <div id="summaryHostBtns" style="display:none">
+      <button class="btn btn-primary btn-full btn-lg mb-4" onclick="nextRound()">🔄 Next Round!</button>
+      <button class="btn btn-danger btn-full" onclick="goHome()">🏠 End Party</button>
+    </div>
+    <div id="summaryWaitMsg" style="text-align:center;color:rgba(255,255,255,0.5)">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p class="text-sm mt-4">Waiting for host...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#a855f7','#ec4899','#06b6d4','#f59e0b','#22c55e','#ef4444','#8b5cf6','#14b8a6','#f97316','#0ea5e9'];
+const QUESTIONS=[
+  {q:"Who does [name] secretly crave the most?",opts:["Curvy desi babe 🔥","Tall Russian model 😍","Thick black queen 👑","Dominant Latina 💃"]},
+  {q:"What's [name]'s late-night search history?",opts:["Desi MILF content 🌶","Amateur foreign content 🌍","Twerking compilation 🍑","Interracial romance 💞"]},
+  {q:"Who would [name] hook up with right now?",opts:["Best friend's ex 😈","The boss 💼","Hot neighbour 🏠","Random Tinder match 📱"]},
+  {q:"What's [name]'s wildest fantasy?",opts:["Public adventure 🌍","Threesome 🌶🌶","Being dominated 🔗","Total control 👑"]},
+  {q:"If [name] had to seduce someone tonight, who would it be?",opts:["Gym crush 💪","Office mate 💻","Delivery guy/girl 📦","Ex (oops!) 😬"]},
+  {q:"What does [name] secretly do when home alone?",opts:["Watch naughty stuff 📺","Sext a mystery person 📱","Strip for themselves 🪞","Call their ex at 2am ☎️"]},
+  {q:"How would [name] describe their bedroom skills?",opts:["Absolute animal 🐾","Sweet but surprising 😇","All talk, no action 😂","Legendary, ask anyone 🏆"]},
+  {q:"What kink does [name] definitely have?",opts:["Role play lover 🎭","Voyeur vibes 👀","Bondage curious 🔗","Exhibitionist energy 🌶"]},
+  {q:"If [name] sent a drunk text right now, who's getting it?",opts:["Their ex 😭","A coworker 😱","A celebrity 🌟","Someone in this room 👀"]},
+  {q:"What would [name]'s Only Fans username be?",opts:["DesiHotness 🔥","MidnightMischief 🌙","NaughtyNinja 🥷","GlowUpGoddess ✨"]},
+  {q:"What does [name] think about during boring meetings?",opts:["Their secret crush 💭","Last night's action 🔥","How to escape 🏃","Their ex in bed 😳"]},
+  {q:"[name] gets stranded on an island. Who do they want?",opts:["Their hottest ex 🏝","A complete stranger 🌊","Someone in this room 👀","A famous celeb 🌟"]},
+  {q:"What would [name]'s dating app bio say?",opts:["'Looking for trouble' 😈","'Netflix and seriously more' 😏","'Warning: addictive' ⚠️","'Your ex wishes they had me' 💅"]},
+  {q:"In a past life, [name] was definitely a...",opts:["Royal seductress 👑","Naughty monk 😇","Legendary courtesan 💃","Pirate of hearts ⚓"]},
+  {q:"What's [name]'s biggest romantic regret?",opts:["That one drunk night 🥂","The one that got away 💔","Said 'I love you' first 😳","Slid into wrong DMs 📱"]},
+  {q:"If [name] starred in a Bollywood film, it would be...",opts:["Erotic thriller 🎬","Forbidden romance 💕","Wild comedy 😂","The steamy sequel 🔥"]},
+  {q:"What would [name]'s ex warn you about?",opts:["Addictively good kisser 💋","Way too needy at 2am 📞","Talks dirty fluently 😏","Ghosting champion 👻"]},
+  {q:"[name]'s ideal Friday night involves...",opts:["Steamy Netflix binge 🛋","Bar hopping for hookups 🍺","Late-night texting someone 📱","The nasty stuff 🔥"]},
+  {q:"What does [name]'s most-used emoji in DMs reveal?",opts:["🍆 — says it all","🔥 — always lit","😈 — naughty by default","💦 — no explanation needed"]},
+  {q:"If [name] had a dating show, what would it be called?",opts:["'Too Hot to Handle: India' 🌶","'Swipe Right or Regret' 📱","'Bachelor with Benefits' 🥂","'Love Is Blind (But Not Dumb)' 💝"]},
+  {q:"What embarrassing thing has [name] definitely Googled?",opts:["'Why does my ex still haunt me'","'How to flirt without cringe'","'Signs they want you back'","'How to last longer (at work)' 😂"]},
+  {q:"[name]'s superpower in bed would be...",opts:["Stamina God/Goddess 🏋","Mind-reading lover 🧠","The Screamer Silencer 🤫","Multiple round champion 🏆"]},
+  {q:"What would [name]'s sexting style be?",opts:["Novel-length paragraphs 📖","Just voice notes 🎤","Mostly memes tbh 😂","Pictures only, no words 📸"]},
+  {q:"If [name] joined a cult, which one?",opts:["Tantric sex rituals 🕯","Midnight skinny dipping 🌊","Kink positive commune 🔗","Polyamory paradise 💕"]},
+  {q:"[name]'s love language is actually...",opts:["Physical touch (aggressively) 🤝","Quality time at 3am 🌙","Acts of seduction 😏","Roasting people they like 🔥"]},
+];
+let gameState={room:null,players:{},myId:null,isHost:false,gameMode:'mcq',timerSec:30,spinning:false,currentPlayer:null,currentQ:null,answered:false,roastCounts:{},answers:[],round:1,totalSpins:0,spinsNeeded:0};
+let timerInterval=null,bottleAngle=0,timerVal=0;
+
+function generateId(){return Math.random().toString(36).substr(2,9)}
+function generateCode(){return Math.random().toString(36).substr(2,6).toUpperCase()}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function setMode(m){gameState.gameMode=m;document.getElementById('mcqCard').classList.toggle('active',m==='mcq');document.getElementById('customCard').classList.toggle('active',m==='custom')}
+function showToast(msg,color='#22c55e'){const t=document.createElement('div');t.className='toast';t.textContent=msg;t.style.background=color==='error'?'rgba(239,68,68,0.9)':'rgba(34,197,94,0.9)';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+
+// Particle background
+(function(){const p=document.getElementById('particles');for(let i=0;i<60;i++){const d=document.createElement('div');d.className='particle';const size=Math.random()*4+2;d.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${['#a855f7','#ec4899','#06b6d4','#fbbf24'][Math.floor(Math.random()*4)]};--d:${Math.random()*4+2}s;--delay:-${Math.random()*4}s`;p.appendChild(d)}})();
+
+function createRoom(){
+  const name=document.getElementById('hostName').value.trim();
+  if(!name){showToast('Enter your name first!','error');return}
+  const code=generateCode();
+  const id=generateId();
+  gameState.myId=id;gameState.isHost=true;gameState.room=code;
+  gameState.timerSec=parseInt(document.getElementById('timerSetting').value);
+  const player={id,name,color:COLORS[0],isHost:true,roastCount:0};
+  gameState.players[id]=player;
+  saveRoom();
+  document.getElementById('roomCodeDisplay').textContent=code;
+  renderLobby();showScreen('lobbyScreen');
+  document.getElementById('hostControls').style.display='block';
+  document.getElementById('waitingMsg').style.display='none';
+  startLobbyPolling();
+}
+
+function joinRoom(){
+  const name=document.getElementById('joinName').value.trim();
+  const code=document.getElementById('joinCode').value.trim().toUpperCase();
+  if(!name){showToast('Enter your name!','error');return}
+  if(code.length!==6){showToast('Enter 6-digit room code!','error');return}
+  const room=loadRoom(code);
+  if(!room){showToast('Room not found! Check the code.','error');return}
+  if(room.started){showToast('Game already started!','error');return}
+  const id=generateId();
+  gameState.myId=id;gameState.isHost=false;gameState.room=code;
+  gameState.timerSec=room.timerSec||30;gameState.gameMode=room.gameMode||'mcq';
+  const taken=Object.values(room.players||{}).map(p=>p.color);
+  const color=COLORS.find(c=>!taken.includes(c))||COLORS[Math.floor(Math.random()*COLORS.length)];
+  const player={id,name,color,isHost:false,roastCount:0};
+  room.players[id]=player;
+  saveRoomData(code,room);
+  gameState.players=room.players;
+  document.getElementById('roomCodeDisplay').textContent=code;
+  renderLobby();showScreen('lobbyScreen');
+  startLobbyPolling();
+}
+
+function saveRoom(){
+  const data={code:gameState.room,players:gameState.players,started:false,gameMode:gameState.gameMode,timerSec:gameState.timerSec,currentSpin:null,answers:gameState.answers,round:1};
+  localStorage.setItem('rb_room_'+gameState.room,JSON.stringify(data));
+  localStorage.setItem('rb_current',gameState.room);
+}
+function saveRoomData(code,data){localStorage.setItem('rb_room_'+code,JSON.stringify(data))}
+function loadRoom(code){try{return JSON.parse(localStorage.getItem('rb_room_'+code))}catch(e){return null}}
+function getRoom(){return loadRoom(gameState.room)}
+function updateRoom(fn){const r=getRoom();if(r){fn(r);saveRoomData(gameState.room,r)}}
+
+let lobbyPollInterval=null;
+function startLobbyPolling(){
+  if(lobbyPollInterval)clearInterval(lobbyPollInterval);
+  lobbyPollInterval=setInterval(()=>{
+    const r=getRoom();if(!r)return;
+    gameState.players=r.players;
+    renderLobby();
+    if(r.started&&!gameState.isHost){clearInterval(lobbyPollInterval);startGameClient(r)}
+  },1000);
+}
+
+function renderLobby(){
+  const ps=Object.values(gameState.players);
+  document.getElementById('playerCount').textContent=ps.length;
+  const list=document.getElementById('playerListLobby');
+  list.innerHTML=ps.map(p=>`
+    <div class="player-list-item">
+      <div class="avatar-mini" style="background:${p.color}20;border:2px solid ${p.color};color:${p.color}">${p.name.charAt(0).toUpperCase()}</div>
+      <div style="flex:1"><div style="font-weight:600">${p.name}${p.isHost?' 👑':''}</div><div class="text-sm text-muted">${p.id===gameState.myId?'(You)':''}</div></div>
+      <span class="player-dot"></span>
+    </div>`).join('');
+}
+
+function startGame(){
+  if(Object.keys(gameState.players).length<2){showToast('Need at least 2 players!','error');return}
+  updateRoom(r=>{r.started=true;r.gameStartedAt=Date.now()});
+  clearInterval(lobbyPollInterval);
+  startGameHost();
+}
+function startGameHost(){
+  showScreen('gameScreen');
+  setupGameUI();
+  renderArena();
+  document.getElementById('hostEndBtn').style.display='block';
+  document.getElementById('modeLabel').textContent=gameState.gameMode==='mcq'?'MCQ':'Custom';
+}
+function startGameClient(r){
+  gameState.gameMode=r.gameMode;gameState.timerSec=r.timerSec;
+  gameState.players=r.players;
+  showScreen('gameScreen');setupGameUI();renderArena();
+  document.getElementById('modeLabel').textContent=r.gameMode==='mcq'?'MCQ':'Custom';
+  startGamePolling();
+}
+
+let gamePollInterval=null;
+function startGamePolling(){
+  if(gamePollInterval)clearInterval(gamePollInterval);
+  gamePollInterval=setInterval(()=>{
+    const r=getRoom();if(!r)return;
+    gameState.players=r.players;
+    if(r.currentSpin&&r.currentSpin.timestamp){
+      const spin=r.currentSpin;
+      if(spin.timestamp!==gameState.lastSpinTs){
+        gameState.lastSpinTs=spin.timestamp;
+        handleSpinResult(spin.playerId,spin.questionIdx,false);
+      }
+    }
+    if(r.gameEnded){clearInterval(gamePollInterval);showSummary(r)}
+  },1000);
+}
+
+function setupGameUI(){
+  gameState.spinsNeeded=Object.keys(gameState.players).length;
+  gameState.totalSpins=0;
+  gameState.roastCounts={};
+  gameState.answers=[];
+  updateSpinInfo();
+}
+
+function updateSpinInfo(){
+  const ps=Object.values(gameState.players).length;
+  const roasted=Object.keys(gameState.roastCounts).filter(k=>gameState.roastCounts[k]>0).length;
+  document.getElementById('spinCountInfo').textContent=`${roasted}/${ps} roasted`;
+}
+
+function renderArena(){
+  const arena=document.getElementById('arena');
+  const existing=arena.querySelectorAll('.avatar-circle');
+  existing.forEach(e=>e.remove());
+  const ps=Object.values(gameState.players);
+  const cx=50,cy=50,r=42;
+  ps.forEach((p,i)=>{
+    const angle=(i/ps.length)*Math.PI*2-Math.PI/2;
+    const x=cx+r*Math.cos(angle);
+    const y=cy+r*Math.sin(angle);
+    const el=document.createElement('div');
+    el.className='avatar-circle';
+    el.id='av_'+p.id;
+    el.style.cssText=`left:${x}%;top:${y}%;background:${p.color}22;border-color:${p.color};color:${p.color}`;
+    el.innerHTML=`<span style="font-size:1.1rem">${p.name.charAt(0).toUpperCase()}</span><div class="avatar-name">${p.name.split(' ')[0]}</div>`;
+    arena.appendChild(el);
+  });
+  document.getElementById('bottleWrap').style.display='flex';
+  document.getElementById('bottleWrap').style.flexDirection='column';
+  document.getElementById('bottleWrap').style.alignItems='center';
+}
+
+function getPlayerAngle(playerId){
+  const ps=Object.values(gameState.players);
+  const idx=ps.findIndex(p=>p.id===playerId);
+  if(idx<0)return 0;
+  return (idx/ps.length)*360;
+}
+
+function spinBottle(){
+  if(gameState.spinning){return}
+  if(gameState.answered===false&&gameState.currentPlayer){return}
+  const ps=Object.values(gameState.players);
+  if(ps.length<2)return;
+  gameState.spinning=true;
+  document.getElementById('selectedBanner').style.display='none';
+  document.getElementById('questionCard').style.display='none';
+  document.getElementById('spinArea').style.display='none';
+  document.getElementById('spinHint').textContent='Spinning...';
+  document.querySelectorAll('.avatar-circle').forEach(a=>a.classList.remove('selected'));
+  const winner=ps[Math.floor(Math.random()*ps.length)];
+  const qIdx=Math.floor(Math.random()*QUESTIONS.length);
+  const targetAngle=getPlayerAngle(winner.id);
+  const spins=4+Math.random()*4;
+  const finalAngle=bottleAngle+spins*360+(targetAngle-((bottleAngle)%360)+360)%360;
+  animateBottle(bottleAngle,finalAngle,()=>{
+    bottleAngle=finalAngle;
+    gameState.spinning=false;
+    handleSpinResult(winner.id,qIdx,true);
+    if(gameState.isHost){
+      updateRoom(r=>{r.currentSpin={playerId:winner.id,questionIdx:qIdx,timestamp:Date.now()}});
+    }
+  });
+}
+
+function animateBottle(from,to,cb){
+  const start=performance.now();
+  const dur=3500;
+  function step(now){
+    const t=Math.min((now-start)/dur,1);
+    const ease=t<1?1-Math.pow(1-t,4):1;
+    const cur=from+(to-from)*ease;
+    document.getElementById('bottleSvg').style.transform=`rotate(${cur}deg)`;
+    if(t<1)requestAnimationFrame(step);else cb();
+  }
+  requestAnimationFrame(step);
+}
+
+function handleSpinResult(playerId,qIdx,isLocal){
+  const p=gameState.players[playerId];
+  if(!p)return;
+  gameState.currentPlayer=playerId;
+  gameState.currentQ=qIdx;
+  gameState.answered=false;
+  gameState.roastCounts[playerId]=(gameState.roastCounts[playerId]||0)+1;
+  gameState.totalSpins++;
+  updateSpinInfo();
+  document.querySelectorAll('.avatar-circle').forEach(a=>a.classList.remove('selected'));
+  const av=document.getElementById('av_'+playerId);
+  if(av)av.classList.add('selected');
+  document.getElementById('roastedName').textContent=p.name;
+  document.getElementById('selectedBanner').style.display='block';
+  launchConfetti();
+  setTimeout(()=>showQuestion(p,qIdx),800);
+}
+
+function showQuestion(player,qIdx){
+  const q=QUESTIONS[qIdx];
+  const qText=q.q.replace('[name]',`<span class="highlighted-name">${player.name}</span>`);
+  document.getElementById('questionText').innerHTML=qText;
+  document.getElementById('answerReveal').style.display='none';
+  document.getElementById('questionCard').style.display='block';
+  if(gameState.gameMode==='mcq'){
+    document.getElementById('mcqArea').style.display='grid';
+    document.getElementById('customAnswerArea').style.display='none';
+    document.getElementById('mcqArea').innerHTML=q.opts.map((o,i)=>`<button class="option-btn" onclick="selectOption(${i},'${o.replace(/'/g,"&#39;")}')">${String.fromCharCode(65+i)}) ${o}</button>`).join('');
+  }else{
+    document.getElementById('mcqArea').style.display='none';
+    document.getElementById('customAnswerArea').style.display='block';
+    document.getElementById('customAnswer').value='';
+  }
+  startTimer(gameState.timerSec);
+}
+
+function startTimer(sec){
+  if(timerInterval)clearInterval(timerInterval);
+  timerVal=sec;
+  const circ=213.6;
+  const circle=document.getElementById('timerCircle');
+  const timerText=document.getElementById('timerText');
+  function tick(){
+    timerVal--;
+    const pct=timerVal/sec;
+    circle.style.strokeDashoffset=circ*(1-pct);
+    timerText.textContent=timerVal;
+    if(pct>0.5)circle.style.stroke='var(--purple)';
+    else if(pct>0.25)circle.style.stroke='var(--yellow)';
+    else circle.style.stroke='var(--red)';
+    if(timerVal<=0){clearInterval(timerInterval);timeUp()}
+  }
+  circle.style.strokeDashoffset=0;timerText.textContent=sec;
+  timerInterval=setInterval(tick,1000);
+}
+
+function timeUp(){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  document.getElementById('mcqArea').querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  const rev=document.getElementById('answerReveal');
+  rev.style.display='block';
+  rev.innerHTML=`<div class="reveal-answer"><div style="font-size:2rem">⏰</div><div style="font-weight:700;color:var(--yellow)">Time's up! ${gameState.players[gameState.currentPlayer]?.name} chickened out! 🐔</div></div>`;
+  gameState.answers.push({player:gameState.players[gameState.currentPlayer]?.name,answer:'Chickened out! 🐔',q:QUESTIONS[gameState.currentQ]?.q});
+  checkRoundComplete();
+}
+
+function selectOption(i,text){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  clearInterval(timerInterval);
+  document.getElementById('mcqArea').querySelectorAll('.option-btn').forEach((b,idx)=>{b.disabled=true;if(idx===i)b.classList.add('selected-opt')});
+  const rev=document.getElementById('answerReveal');
+  rev.style.display='block';
+  rev.innerHTML=`<div class="reveal-answer"><div style="font-size:1.5rem">🎯</div><div style="font-weight:700;font-size:1.1rem;color:var(--pink)">${gameState.players[gameState.currentPlayer]?.name} chose:</div><div style="font-size:1.2rem;margin-top:8px;color:var(--cyan)">${text}</div></div>`;
+  gameState.answers.push({player:gameState.players[gameState.currentPlayer]?.name,answer:text,q:QUESTIONS[gameState.currentQ]?.q});
+  launchConfetti(20);checkRoundComplete();
+}
+
+function submitCustomAnswer(){
+  const ans=document.getElementById('customAnswer').value.trim();
+  if(!ans){showToast('Type something first! 😂','error');return}
+  gameState.answered=true;clearInterval(timerInterval);
+  document.getElementById('customAnswer').disabled=true;
+  const rev=document.getElementById('answerReveal');
+  rev.style.display='block';
+  rev.innerHTML=`<div class="reveal-answer"><div style="font-size:1.5rem">🔥</div><div style="font-weight:700;font-size:1.1rem;color:var(--pink)">${gameState.players[gameState.currentPlayer]?.name} says:</div><div style="font-size:1.2rem;margin-top:8px;color:var(--cyan);font-style:italic">"${ans}"</div></div>`;
+  gameState.answers.push({player:gameState.players[gameState.currentPlayer]?.name,answer:ans,q:QUESTIONS[gameState.currentQ]?.q});
+  launchConfetti(20);checkRoundComplete();
+}
+
+function checkRoundComplete(){
+  const ps=Object.values(gameState.players);
+  const allRoasted=ps.every(p=>gameState.roastCounts[p.id]>0);
+  setTimeout(()=>{
+    document.getElementById('spinArea').style.display='block';
+    if(allRoasted){
+      document.getElementById('nextSpinBtn').textContent='🏆 See Results!';
+      document.getElementById('nextSpinBtn').onclick=()=>showSummaryLocal();
+      document.getElementById('spinCountdown').textContent='All players have been roasted!';
+    }else{
+      document.getElementById('nextSpinBtn').textContent='🍾 Spin Again!';
+      document.getElementById('nextSpinBtn').onclick=spinBottle;
+      const remaining=ps.filter(p=>!gameState.roastCounts[p.id]).map(p=>p.name);
+      document.getElementById('spinCountdown').textContent=`Not roasted yet: ${remaining.join(', ')}`;
+    }
+    document.getElementById('spinHint').textContent='Tap to spin!';
+    gameState.currentPlayer=null;
+  },1500);
+}
+
+function showSummaryLocal(){
+  showSummary(null);
+}
+function showSummary(roomData){
+  if(gamePollInterval)clearInterval(gamePollInterval);
+  showScreen('summaryScreen');
+  const answers=gameState.answers;
+  const ps=Object.values(gameState.players);
+  let mostRoasted=ps.sort((a,b)=>(gameState.roastCounts[b.id]||0)-(gameState.roastCounts[a.id]||0))[0];
+  const topAnswers=answers.slice(-5);
+  let html=`<h2 style="margin-bottom:20px">🔥 Round ${gameState.round} Recap</h2>`;
+  if(mostRoasted){html+=`<div class="summary-card"><div style="font-size:3rem">👑</div><div style="font-size:1.3rem;font-weight:700;color:var(--pink)">${mostRoasted.name}</div><div class="text-muted">Most Roasted (${gameState.roastCounts[mostRoasted.id]||0}x) 🔥</div></div>`;}
+  html+=`<div style="font-weight:700;margin-bottom:12px;color:var(--cyan)">📜 Last ${topAnswers.length} Answers:</div>`;
+  topAnswers.forEach(a=>{html+=`<div class="glass-sm mb-2"><div style="font-size:0.75rem;color:var(--pink);font-weight:700;margin-bottom:4px">${a.player}</div><div style="font-size:0.85rem;color:rgba(255,255,255,0.8)">${a.answer}</div></div>`;});
+  document.getElementById('summaryContent').innerHTML=html;
+  document.getElementById('summaryHostBtns').style.display=gameState.isHost?'block':'none';
+  document.getElementById('summaryWaitMsg').style.display=gameState.isHost?'none':'block';
+}
+
+function nextRound(){
+  gameState.round++;gameState.roastCounts={};gameState.answers=[];gameState.totalSpins=0;gameState.currentPlayer=null;gameState.answered=false;
+  showScreen('gameScreen');setupGameUI();renderArena();
+  document.getElementById('selectedBanner').style.display='none';
+  document.getElementById('questionCard').style.display='none';
+  document.getElementById('spinArea').style.display='none';
+  document.getElementById('roundNum').textContent=gameState.round;
+}
+
+function endGameConfirm(){if(confirm('End the party? 🥲')){updateRoom(r=>{r.gameEnded=true});goHome()}}
+function goHome(){if(gamePollInterval)clearInterval(gamePollInterval);if(lobbyPollInterval)clearInterval(lobbyPollInterval);localStorage.removeItem('rb_room_'+gameState.room);gameState={room:null,players:{},myId:null,isHost:false,gameMode:'mcq',timerSec:30,spinning:false,currentPlayer:null,currentQ:null,answered:false,roastCounts:{},answers:[],round:1,totalSpins:0,spinsNeeded:0};showScreen('landingScreen')}
+
+function copyLink(){
+  const code=gameState.room||'XXXXXX';
+  const link=`${window.location.href.split('?')[0]}?room=${code}`;
+  navigator.clipboard.writeText(link).then(()=>showToast('Link copied! 📋')).catch(()=>{prompt('Copy this link:',link)});
+}
+function shareWhatsApp(){
+  const code=gameState.room||'XXXXXX';
+  const link=`${window.location.href.split('?')[0]}?room=${code}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(`🔥 Join my RoastBottle game! Code: ${code}\n${link}\n\nCome get ROASTED 😈🍾`)}`)
+}
+
+function launchConfetti(count=50){
+  const c=document.getElementById('confetti');
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;animation-duration:${Math.random()*2+2}s;animation-delay:${Math.random()*0.5}s;background:${['#a855f7','#ec4899','#06b6d4','#fbbf24','#22c55e'][Math.floor(Math.random()*5)]};border-radius:${Math.random()>0.5?'50%':'2px'};width:${Math.random()*8+6}px;height:${Math.random()*8+6}px`;
+    c.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+// Auto-join from URL
+(function(){
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get('room');
+  if(code){document.getElementById('joinCode').value=code.toUpperCase();showScreen('joinScreen')}
+})();
+</script>
+</body>
+</html>
